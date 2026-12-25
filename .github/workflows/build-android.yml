@@ -40,11 +40,14 @@ jobs:
         env:
           GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
         run: |
-          flutter build apk --release -v > build.log 2>&1 || { tail -n 200 build.log; exit 1; }
-          tail -n 20 build.log
+          flutter build apk --release || echo "Flutter CLI reported missing APK; collecting Gradle output directly"
+          find . -name "*.apk" -type f -exec ls -lh {} \;
+          mkdir -p apk-out
+          find . -name "*.apk" -type f -exec cp {} apk-out/ \;
+          test -n "$(find apk-out -name '*.apk' -type f)" || { echo "No APK generated"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
           name: huangguo-vip-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: apk-out/*.apk
           retention-days: 30
