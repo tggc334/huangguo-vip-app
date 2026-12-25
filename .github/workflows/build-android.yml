@@ -39,7 +39,9 @@ jobs:
       - name: Build Android release APK
         env:
           GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release -v > build.log 2>&1 || { tail -n 200 build.log; exit 1; }
+          tail -n 20 build.log
 
       - uses: actions/upload-artifact@v4
         with:
